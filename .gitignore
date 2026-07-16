@@ -1,4 +1,6 @@
 /vendor/
-/.idea/
-/.vscode/
-/.env
+.env
+.idea/
+.vscode/
+.osp/
+/templates_c/
