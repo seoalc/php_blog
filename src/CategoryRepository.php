@@ -18,29 +18,20 @@ function getAllCategories(mysqli $connection): array
     return $result->fetch_all(MYSQLI_ASSOC);
 }
 
-function getLatestPostsByCategory(
-    mysqli $connection,
-    int $categoryId,
-    int $limit = 3
-): array {
+function getCategoryById(mysqli $connection, int $categoryId): ?array
+{
     $statement = $connection->prepare(
         'SELECT
-            posts.id,
-            posts.title,
-            posts.description,
-            posts.image,
-            posts.views,
-            posts.created_at
-         FROM posts
-         INNER JOIN posts_categories
-             ON posts_categories.post_id = posts.id
-         WHERE posts_categories.category_id = ?
-         ORDER BY posts.created_at DESC
-         LIMIT ?'
+            categories.id,
+            categories.title,
+            categories.description
+         FROM categories
+         WHERE categories.id = ?'
     );
 
-    $statement->bind_param('ii', $categoryId, $limit);
+    $statement->bind_param('i', $categoryId);
     $statement->execute();
 
-    return $statement->get_result()->fetch_all(MYSQLI_ASSOC);
+    $result = $statement->get_result();
+    return $result->fetch_assoc() ?: null;
 }
