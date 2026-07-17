@@ -115,3 +115,46 @@ function getPostById(
 
     return $result->fetch_assoc() ?: null;
 }
+
+function incrementPostViews(
+    mysqli $connection,
+    int $postId
+): void {
+    $statement = $connection->prepare(
+        "UPDATE posts
+         SET views = views + 1
+         WHERE id = ?"
+    );
+
+    $statement->bind_param('i', $postId);
+    $statement->execute();
+}
+
+function getRelatedPosts(
+    mysqli $connection,
+    int $postId,
+    int $limit = 3
+): array {
+    $statement = $connection->prepare(
+        "SELECT DISTINCT
+            posts.id,
+            posts.title,
+            posts.description,
+            posts.image
+        FROM posts
+        INNER JOIN posts_categories
+            ON posts_categories.post_id = posts.id
+        WHERE posts_categories.category_id IN (
+            SELECT category_id
+            FROM posts_categories
+            WHERE post_id = ?
+        )
+        AND posts.id != ?
+        LIMIT ?"
+    );
+
+    $statement->bind_param('iii', $postId, $postId, $limit);
+    $statement->execute();
+
+    return $statement->get_result()->fetch_all(MYSQLI_ASSOC);
+}

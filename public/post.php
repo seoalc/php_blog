@@ -14,5 +14,18 @@ if ($post === null) {
     exit('Post not found');
 }
 
-var_dump($post);
-exit;
+incrementPostViews($connection, $postId);
+
+$post['views']++;
+
+$relatedPosts = getRelatedPosts(
+    $connection,
+    $postId
+);
+
+
+$smarty->assign('pageTitle', $post['title']);
+$smarty->assign('post', $post);
+$smarty->assign('relatedPosts', $relatedPosts);
+
+$smarty->display('post.tpl');
